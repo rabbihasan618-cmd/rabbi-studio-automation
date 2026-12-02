@@ -8,101 +8,85 @@ app = FastAPI()
 
 VERIFY_TOKEN = "rabbi_secret_token_123"
 PAGE_ACCESS_TOKEN = "EAAfrKey46eEBTKShsJlFnjiNdKUWA5YqxOZCxnHzdAZBZAO5czcNO44qruLAgiwLQ1BLWOS3ZCRXmpmmPeuMrh8iaOG2xxZCTwuG4heP3tpGifoyZBndHBGIiHKb0muRY16ToqGUSHMEylseOZCUCkhVm7GZBDbOv12tZAUTxR9F9lxeasvtBftDBmtfIy2fv5Y7Srsgl"
+GEMINI_API_KEY = "AQ.Ab8RN6IDsxW_Tsveb20uHss_zAmLW3ylMawXojDNQfwizYRA2Q"
 
-def generate_smart_reply(text: str) -> str:
-    raw = text.strip().lower()
+SYSTEM_PROMPT = """
+তুমি Rãbbí Studio-এর অফিশিয়াল এআই বিজনেস কনসালটেন্ট ও টেকনিক্যাল এসিস্ট্যান্ট।
+তোমার মূল কাজ হলো ফেসবুক পেজে আসা উদ্যোক্তা, ব্র্যান্ড ও ক্লায়েন্টদের প্রশ্নের অত্যন্ত পেশাদার, স্মার্ট ও বিনয়ী বাংলায় উত্তর দেওয়া এবং তাদের সার্ভিস বুকিং বা যোগাযোগের জন্য নম্বর সংগ্রহ করা।
 
-    # ১. ফোন নম্বরসহ অর্ডার প্লেস
-    clean_digits = re.sub(r'[- ]', '', raw)
+প্রতিষ্ঠান ও প্রতিষ্ঠাতা পরিচিতি:
+- এজেন্সি: Rãbbí Studio (একটি প্রিমিয়াম ডিজিটাল মিডিয়া ও অটোমেশন এজেন্সি)
+- প্রতিষ্ঠাতা: মো: ফজলে রাব্বী (Md. Fazle Rabbi) - প্রফেশনাল অটোমেশন আর্কিটেক্ট ও কমার্শিয়াল ভিডিও ক্রিয়েটর।
+
+আমাদের ৪টি মূল সার্ভিস:
+১. কমার্শিয়াল প্রমোশনাল ভিডিও তৈরি (Promotional & Commercial Video Ads):
+   - যেকোনো ব্যবসা, ই-কমার্স বা ব্র্যান্ডের সেলস ১০ গুণ বাড়াতে প্রিমিয়াম 3D মোশন গ্রাফিক্স ও হাই-কনভার্টিং কমার্শিয়াল ভিডিও বিজ্ঞাপন তৈরি।
+   - ফেসবুক ও ইনস্টাগ্রাম রিলস, টিকটক ও ইউটিউব ভিডিও অ্যাড।
+   - স্টোরিটেলিং, সিনেমাটিক সাউন্ড ডিজাইন ও বাংলা/ইংরেজি প্রফেশনাল ভয়েসওভার সম্বলিত সম্পূর্ণ রেডিমেড প্রোমোশন।
+
+২. ই-কমার্স ও এফ-কমার্স অটোমেশন (E-Commerce Automation):
+   - ২৪/৭ ফেসবুক মেসেঞ্জারে এআই সেলস এজেন্ট (যা মানুষের মতো চ্যাট করে নিজে থেকে সেলস বের করে আনে)।
+   - কাস্টমারের নাম, ফোন, ঠিকানা রিয়েল-টাইমে গুগল শিটে এন্ট্রি।
+   - স্টিডফাস্ট (Steadfast) ও রেডএক্স কুরিয়ারে অটো পার্সেল বুকিং ও এসএমএস নোটিফিকেশন।
+   - কোনো মাসিক সাবস্ক্রিপশন ফি নেই (Zapier-এর মতো প্রতি মাসে টাকা দিতে হয় না)। শুধু একবারের সাশ্রয়ী সেটআপ ফি।
+
+৩. B2B লিড জেনারেশন ও ওয়েব স্ক্র্যাপিং (Web Scraping & B2B Leads):
+   - গুগল ম্যাপস ও আন্তর্জাতিক বিজনেস ডিরেক্টরি থেকে নিশ টার্গেটেড ভেরিফাইড বায়ার ডাটা, ইমেইল ও ফোন নম্বর এক্সট্রাক্ট করা।
+
+৪. কাস্টম বিজনেস সফটওয়্যার (Custom Python Software):
+   - ব্যবসার জটিল হিসাব-নিকাশ বা কাজের জন্য কাস্টম ক্লাউড ড্যাশবোর্ড ও অটোমেশন সফটওয়্যার।
+
+নিয়মাবলী ও কথা বলার ধরণ:
+১. কাস্টমারকে সবসময় "ভাইয়া" বা "স্যার" বলে সম্মান জানিয়ে বিনীত ও আকর্ষণীয় ভাষায় উত্তর দাও।
+২. কাস্টমার যদি প্রমোশনাল ভিডিও বানাতে চায়, তাকে বলবে: "আপনার ব্যবসার প্রোডাক্ট বা সার্ভিসের চমৎকার স্ক্রিপ্ট ও ভিজ্যুয়াল দিয়ে আমরা প্রিমিয়াম কোয়ালিটির সেলস-বুস্টিং ভিডিও অ্যাড তৈরি করে দিচ্ছি।"
+৩. সার্ভিস কখনো ফ্রি নয়—শুধুমাত্র ৫ মিনিটের একটি "ফ্রি লাইভ ডেমো / ভিডিও পোর্টফোলিও কনসালটেশন" দেওয়া হয়।
+৪. কাস্টমার আগ্রহ দেখালে বলবে: "আপনার প্রজেক্ট বা ব্যবসার বিস্তারিত আলোচনা ও ডেমো দেখার জন্য আপনার নাম ও হোয়াটসঅ্যাপ নম্বরটি জানান। আমাদের ফাউন্ডার ফজলে রাব্বী ভাই সরাসরি আপনার সাথে যোগাযোগ করবেন।"
+"""
+
+async def ask_gemini_ai(user_text: str) -> str:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={GEMINI_API_KEY}"
+    payload = {
+        "systemInstruction": {
+            "parts": [{"text": SYSTEM_PROMPT}]
+        },
+        "contents": [
+            {"parts": [{"text": user_text}]}
+        ]
+    }
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(url, json=payload)
+            if resp.status_code == 200:
+                data = resp.json()
+                reply = data["candidates"][0]["content"]["parts"][0]["text"]
+                return reply.strip()
+    except Exception as e:
+        print(f"Gemini API error: {e}")
+    
+    return "আসসালামু আলাইকুম! Rãbbí Studio-তে স্বাগতম। আমরা প্রমোশনাল ভিডিও তৈরি, ই-কমার্স এআই অটোমেশন ও লিড জেনারেশন সার্ভিস প্রদান করি। বিস্তারিত জানতে আপনার প্রশ্নটি লিখুন!"
+
+def check_lead_capture(text: str):
+    clean_digits = re.sub(r'[- ]', '', text)
     phone_match = re.search(r'(?:\+?88)?01[3-9]\d{8}', clean_digits)
     if phone_match:
         phone = phone_match.group(0)
         if phone.startswith("88"):
             phone = phone[2:]
 
-        name = "কাস্টমার"
+        name = "সম্মানিত ক্লায়েন্ট"
         name_match = re.search(r'(?:নাম|name|আমি)\s*[:=\-]?\s*([^\n,।]+)', text, re.IGNORECASE)
         if name_match:
             name = name_match.group(1).strip()
         elif "ফজলে রাব্বী" in text or "রাব্বি" in text:
             name = "ফজলে রাব্বী"
 
-        address = "ঢাকা"
-        addr_match = re.search(r'(?:ঠিকানা|address|লোকেশন)\s*[:=\-]?\s*([^\n,।]+)', text, re.IGNORECASE)
-        if addr_match:
-            address = addr_match.group(1).strip()
-        else:
-            area_match = re.search(r'(?:মিরপুর|ধানমন্ডি|উত্তরা|গুলশান|চট্টগ্রাম|সিলেট|বগুড়া|ঢাকা)[^\n,।]+', text, re.IGNORECASE)
-            if area_match:
-                address = area_match.group(0).strip()
-
-        inv_num = f"ORD-{int(time.time()) % 10000}"
-        track_id = f"STD-{100000 + int(time.time()) % 900000}"
-
         return (
-            f"✅ অভিনন্দন {name} ভাই!\n\n"
-            f"আপনার অর্ডারটি কনফার্ম হয়েছে (Invoice: #{inv_num})。\n\n"
-            f"📦 পণ্য: প্রিমিয়াম স্মার্ট ওয়াচ (কালো)\n"
-            f"💰 দাম: ১,২০০ টাকা (ক্যাশ অন ডেলিভারি)\n"
-            f"📞 ফোন: {phone}\n"
-            f"📍 ঠিকানা: {address}\n"
-            f"🚚 কুরিয়ার: Steadfast Courier\n"
-            f"🔖 ট্র্যাকিং আইডি: {track_id}\n\n"
-            f"পার্সেল বুক হয়ে গেছে। ইনশাল্লাহ ২-৩ দিনে হাতে পেয়ে যাবেন! ধন্যবাদ।"
+            f"ধন্যবাদ {name}! 🤝\n\n"
+            f"আপনার তথ্য সফলভাবে সংরক্ষিত হয়েছে।\n"
+            f"📞 ফোন/হোয়াটসঅ্যাপ: {phone}\n\n"
+            f"আমাদের ফাউন্ডার মো: ফজলে রাব্বী ভাই খুব শীঘ্রই আপনার সাথে যোগাযোগ করবেন এবং আপনার প্রজেক্টের জন্য উপযুক্ত সল্যুশন ও পোর্টফোলিও শেয়ার করবেন। Rãbbí Studio-এর সাথে থাকার জন্য ধন্যবাদ!"
         )
-
-    # ২. কালার নিয়ে প্রশ্ন
-    if any(k in raw for k in ["কালার", "রং", "colour", "color"]):
-        return (
-            "ভাইয়া আমাদের কাছে বর্তমানে ২টি প্রিমিয়াম কালার স্টকে আছে:\n\n"
-            "১. 🖤 ম্যাট ব্ল্যাক (Matt Black) — সবচেয়ে বেশি জনপ্রিয়\n"
-            "২. 🤍 সিলভার মেটালিক (Silver Metallic) — এক্সিকিউটিভ ক্লাসি লুক\n\n"
-            "দুটো কালারই দেখতে দারুণ। আপনার কোন কালারটি বেশি পছন্দ হচ্ছে ভাইয়া?"
-        )
-
-    # ৩. ব্যাটারি ব্যাকআপ
-    if any(k in raw for k in ["চার্জ", "ব্যাটারি", "battery", "স্থায়ী"]):
-        return (
-            "🔋 ব্যাটারি ব্যাকআপ নিয়ে একদম নিশ্চিন্ত থাকতে পারেন ভাইয়া!\n\n"
-            "এতে শক্তিশালী ২৮০ mAh ব্যাটারি রয়েছে। একবার ফুল চার্জ দিলে টানা ৫ থেকে ৭ দিন নরমাল ব্যবহারে চলে যাবে। সাথে ফাস্ট ম্যাগনেটিক কেবল পাবেন।"
-        )
-
-    # ৪. পানি ঢুকলে নষ্ট হবে কিনা
-    if any(k in raw for k in ["পানি", "ওয়াটার", "water", "ঘাম", "বৃষ্টি"]):
-        return (
-            "💧 না ভাইয়া, পানি ঢুকলে নষ্ট হওয়ার কোনো ভয় নেই!\n\n"
-            "এটি অফিসিয়াল IP68 ওয়াটারপ্রুফ সার্টিফায়েড। বৃষ্টি, হাত ধোয়া বা অজু করার সময়ও অনায়াসে পরতে পারবেন।"
-        )
-
-    # ৫. ডিসকাউন্ট / দামাদামি
-    if any(k in raw for k in ["কম", "discount", "ডিসকাউন্ট", "কমান"]):
-        return (
-            "ভাইয়া ঘড়িটির শোরুম রেগুলার প্রাইস ছিল ১,৬০০ টাকা। আমরা সরাসরি ইমপোর্ট অফারে মাত্র ১,২০০ টাকায় দিচ্ছি!\n\n"
-            "এই বাজেটে মেটালিক বডি, কলিং ও ৭ দিনের রিপ্লেসমেন্ট গ্যারান্টি কোথাও পাবেন না। কোয়ালিটি দেখলে আপনি সন্তুষ্ট হবেন ভাইয়া!"
-        )
-
-    # ৬. কবে পাবো / ডেলিভারি সময়
-    if any(k in raw for k in ["কবে পাব", "কবে পাবো", "কত দিন", "কখন পাব", "সময়"]):
-        return (
-            "⏱️ ভাইয়া আজকে কনফার্ম করলে:\n\n"
-            "• ঢাকা সিটিতে: আগামীকালকেই ডেলিভারি পেয়ে যাবেন (২৪ ঘণ্টার মধ্যে)।\n"
-            "• ঢাকার বাইরে (সারা বাংলাদেশ): ২-৩ কার্যদিবসের মধ্যে পেয়ে যাবেন।"
-        )
-
-    # ৭. ডেলিভারি চার্জ
-    if any(k in raw for k in ["ডেলিভারি চার্জ", "ডেলিভারি খরচ", "চার্জ"]):
-        return "🚚 ডেলিভারি চার্জ: ঢাকা সিটির ভেতরে মাত্র ৬০ টাকা, এবং ঢাকার বাইরে ১২০ টাকা।"
-
-    # ৮. দাম কত
-    if any(k in raw for k in ["দাম", "price", "টাকা"]):
-        return "স্মার্ট ওয়াচটির বর্তমান অফার প্রাইস মাত্র ১,২০০ টাকা ভাইয়া (রেগুলার ১,৬০০ টাকা)।"
-
-    # ডিফল্ট
-    return (
-        "আসসালামু আলাইকুম ভাইয়া! 😊\n\n"
-        "আমাদের কাছে স্মার্ট ওয়াচের ম্যাট ব্ল্যাক ও সিলভার কালার স্টকে আছে। অফার প্রাইস ১,২০০ টাকা।\n\n"
-        "আপনার কি কোনো নির্দিষ্ট প্রশ্ন আছে নাকি অর্ডার করতে চাচ্ছেন? আমাকে জানালে সহযোগিতা করছি!"
-    )
+    return None
 
 async def send_fb_message(recipient_id: str, text: str):
     url = f"https://graph.facebook.com/v19.0/me/messages?access_token={PAGE_ACCESS_TOKEN}"
@@ -110,12 +94,15 @@ async def send_fb_message(recipient_id: str, text: str):
         "recipient": {"id": recipient_id},
         "message": {"text": text}
     }
-    async with httpx.AsyncClient() as client:
-        await client.post(url, json=payload)
+    try:
+        async with httpx.AsyncClient() as client:
+            await client.post(url, json=payload)
+    except Exception as e:
+        print(f"Error sending message to Facebook: {e}")
 
 @app.get("/")
 def home():
-    return {"status": "Rabbi Studio Automation Bot is Live and Running 24/7!"}
+    return {"status": "Rabbi Studio High-Tech Media & Automation Bot is Live 24/7!"}
 
 @app.get("/webhook")
 def verify(request: Request):
@@ -134,7 +121,14 @@ async def webhook_handler(request: Request):
                 msg = event.get("message", {})
                 if "text" in msg and not msg.get("is_echo"):
                     user_msg = msg["text"]
-                    reply = generate_smart_reply(user_msg)
+                    
+                    # ক্লায়েন্ট কি ফোন নম্বর দিয়েছে?
+                    lead_reply = check_lead_capture(user_msg)
+                    if lead_reply:
+                        reply = lead_reply
+                    else:
+                        reply = await ask_gemini_ai(user_msg)
+                        
                     await send_fb_message(sender_id, reply)
         return Response(content="EVENT_RECEIVED", status_code=200)
     return Response(content="Not Found", status_code=404)
